@@ -1,11 +1,11 @@
-import { Action, ActionPanel, Icon, List } from "@raycast/api";
+import { Action, ActionPanel, Icon, LaunchProps, List } from "@raycast/api";
 import { useCachedPromise } from "@raycast/utils";
 import { useState } from "react";
 import { openInHobba, search } from "./hobba";
 import { TaskItem } from "./task-item";
 
-export default function Command() {
-  const [text, setText] = useState("");
+export default function Command(props: LaunchProps) {
+  const [text, setText] = useState(props.fallbackText ?? "");
   const { data, isLoading, revalidate } = useCachedPromise(
     (query: string) => (query.trim() ? search(query.trim()) : Promise.resolve({ aufgaben: [], projekte: [] })),
     [text],
@@ -13,7 +13,13 @@ export default function Command() {
   );
 
   return (
-    <List isLoading={isLoading} onSearchTextChange={setText} throttle searchBarPlaceholder="Search Hobba">
+    <List
+      isLoading={isLoading}
+      searchText={text}
+      onSearchTextChange={setText}
+      throttle
+      searchBarPlaceholder="Search Hobba"
+    >
       {!text.trim() ? <List.EmptyView title="Type to search tasks and projects" /> : null}
       <List.Section title="Projects">
         {(data?.projekte ?? []).map((project) => (

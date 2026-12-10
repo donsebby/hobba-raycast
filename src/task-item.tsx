@@ -1,13 +1,38 @@
 import { Action, ActionPanel, Color, Icon, List, showToast, Toast, Keyboard } from "@raycast/api";
 import { completeTask, day, errorText, openInHobba, scheduleTask, somedayTask, Task } from "./hobba";
 
+/** "Today", "Tomorrow", "Yesterday", else "Sep 1" (with year if not this year). */
+function pretty(iso: string): string {
+  if (iso === day(0)) return "Today";
+  if (iso === day(1)) return "Tomorrow";
+  if (iso === day(-1)) return "Yesterday";
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  const sameYear = y === new Date().getFullYear();
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) });
+}
+
 function accessories(task: Task): List.Item.Accessory[] {
   const out: List.Item.Accessory[] = [];
   if (task.tags?.length) out.push({ tag: task.tags.map((t) => `#${t}`).join(" ") });
   if (task.wiederholung) out.push({ icon: Icon.ArrowClockwise, tooltip: task.wiederholung });
-  if (task.erinnerung) out.push({ icon: Icon.Bell, text: task.erinnerung });
-  if (task.deadline) out.push({ icon: { source: Icon.Flag, tintColor: Color.Orange }, text: task.deadline });
-  else if (task.tag && task.tag !== day(0)) out.push({ icon: Icon.Calendar, text: task.tag });
+  if (task.erinnerung) out.push({ icon: Icon.Bell, text: task.erinnerung.slice(-5), tooltip: task.erinnerung });
+  const today = day(0);
+  if (task.deadline) {
+    const late = task.deadline < today;
+    out.push({
+      icon: { source: Icon.Flag, tintColor: late ? Color.Red : Color.Orange },
+      text: { value: pretty(task.deadline), color: late ? Color.Red : undefined },
+      tooltip: `Deadline ${task.deadline}`,
+    });
+  } else if (task.tag && task.tag !== today) {
+    const late = task.tag < today;
+    out.push({
+      icon: { source: Icon.Calendar, tintColor: late ? Color.Red : undefined },
+      text: { value: pretty(task.tag), color: late ? Color.Red : undefined },
+      tooltip: task.tag,
+    });
+  }
   return out;
 }
 
