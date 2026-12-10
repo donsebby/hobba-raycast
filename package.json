@@ -1,0 +1,81 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "hobba",
+  "title": "Hobba",
+  "description": "Capture, check off and find your Hobba tasks without leaving the keyboard.",
+  "icon": "extension-icon.png",
+  "author": "hobba",
+  "categories": ["Productivity"],
+  "license": "MIT",
+  "platforms": ["macOS"],
+  "commands": [
+    {
+      "name": "quick-add",
+      "title": "Quick Add Task",
+      "subtitle": "Hobba",
+      "description": "Add a task to your Inbox. Dates in the text are understood, like “call Anna tomorrow 9am”.",
+      "mode": "no-view",
+      "arguments": [{ "name": "text", "placeholder": "Task", "type": "text", "required": true }]
+    },
+    {
+      "name": "add-task",
+      "title": "Add Task",
+      "subtitle": "Hobba",
+      "description": "Add a task with project and notes.",
+      "mode": "view"
+    },
+    {
+      "name": "today",
+      "title": "Today",
+      "subtitle": "Hobba",
+      "description": "Your Today list: check off, postpone, open in Hobba.",
+      "mode": "view"
+    },
+    {
+      "name": "search",
+      "title": "Search Tasks",
+      "subtitle": "Hobba",
+      "description": "Search tasks and projects as you type.",
+      "mode": "view"
+    },
+    {
+      "name": "projects",
+      "title": "Projects",
+      "subtitle": "Hobba",
+      "description": "Browse your projects and their tasks.",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "app",
+      "title": "App",
+      "description": "Which Hobba to talk to.",
+      "type": "dropdown",
+      "required": false,
+      "default": "hobba",
+      "data": [
+        { "title": "Hobba", "value": "hobba" },
+        { "title": "Hobba Demo", "value": "demo" }
+      ]
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.100.0",
+    "@raycast/utils": "^2.0.0"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.0.0",
+    "@types/node": "22.13.10",
+    "@types/react": "19.0.10",
+    "eslint": "^9.22.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "lint": "ray lint",
+    "fix-lint": "ray lint --fix"
+  }
+}

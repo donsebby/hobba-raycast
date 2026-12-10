@@ -1,0 +1,43 @@
+import { Action, ActionPanel, Icon, List } from "@raycast/api";
+import { useCachedPromise } from "@raycast/utils";
+import { useState } from "react";
+import { openInHobba, search } from "./hobba";
+import { TaskItem } from "./task-item";
+
+export default function Command() {
+  const [text, setText] = useState("");
+  const { data, isLoading, revalidate } = useCachedPromise(
+    (query: string) => (query.trim() ? search(query.trim()) : Promise.resolve({ aufgaben: [], projekte: [] })),
+    [text],
+    { keepPreviousData: true },
+  );
+
+  return (
+    <List isLoading={isLoading} onSearchTextChange={setText} throttle searchBarPlaceholder="Search Hobba">
+      {!text.trim() ? <List.EmptyView title="Type to search tasks and projects" /> : null}
+      <List.Section title="Projects">
+        {(data?.projekte ?? []).map((project) => (
+          <List.Item
+            key={project.id}
+            title={project.name}
+            icon={Icon.List}
+            actions={
+              <ActionPanel>
+                <Action
+                  title="Open in Hobba"
+                  icon={Icon.AppWindow}
+                  onAction={() => openInHobba(`project/${project.id}`)}
+                />
+              </ActionPanel>
+            }
+          />
+        ))}
+      </List.Section>
+      <List.Section title="Tasks">
+        {(data?.aufgaben ?? []).map((task) => (
+          <TaskItem key={task.id} task={task} onChange={revalidate} />
+        ))}
+      </List.Section>
+    </List>
+  );
+}
