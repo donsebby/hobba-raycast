@@ -1,5 +1,5 @@
 import { Action, ActionPanel, Form, Icon, showToast, Toast, useNavigation } from "@raycast/api";
-import { editTask, errorText, iso, tagLabel, Task } from "./hobba";
+import { editTask, errorText, iso, refreshMenuBar, tagLabel, Task } from "./hobba";
 
 type Values = { titel: string; notiz: string; tags: string[]; newTags: string; deadline: Date | null };
 
@@ -36,6 +36,7 @@ export function EditTaskForm(props: { task: Task; knownTags: string[]; onSaved: 
       });
       await showToast({ style: Toast.Style.Success, title: "Saved", message: titel });
       onSaved();
+      refreshMenuBar();
       pop();
     } catch (error) {
       await showToast({ style: Toast.Style.Failure, title: "Hobba", message: errorText(error) });

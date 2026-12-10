@@ -1,6 +1,6 @@
 import { getFrontmostApplication, getSelectedText, showHUD, showToast, Toast } from "@raycast/api";
 import { runAppleScript } from "@raycast/utils";
-import { addTask, errorText } from "./hobba";
+import { addTask, errorText, refreshMenuBar } from "./hobba";
 
 /** Browsers whose front tab AppleScript can read: Safari, and the Chromium family. */
 const SAFARI = ["com.apple.Safari", "com.apple.SafariTechnologyPreview"];
@@ -70,6 +70,7 @@ export default async function Command() {
   try {
     const task = await addTask(title, undefined, note || undefined);
     await showHUD(`Added to Hobba: ${task.aufgabe.titel}`);
+    await refreshMenuBar();
   } catch (error) {
     await showToast({ style: Toast.Style.Failure, title: "Hobba", message: errorText(error) });
   }

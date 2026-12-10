@@ -43,6 +43,7 @@ function ProjectTasks(props: { project: Project }) {
                 key={task.id}
                 task={task}
                 projectName={project.name}
+                addTo={project.id}
                 knownTags={data?.tags}
                 showDetail={showDetail}
                 onToggleDetail={() => setShowDetail(!showDetail)}

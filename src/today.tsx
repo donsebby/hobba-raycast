@@ -66,6 +66,7 @@ export default function Command() {
               task={task}
               projectName={names.get(task.projekt_id ?? "")}
               knownTags={data?.tags}
+              addTo=""
               showDetail={showDetail}
               onToggleDetail={() => setShowDetail(!showDetail)}
               onChange={revalidate}

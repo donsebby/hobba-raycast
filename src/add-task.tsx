@@ -1,6 +1,6 @@
 import { Action, ActionPanel, Form, Icon, popToRoot, showHUD, showToast, Toast, useNavigation } from "@raycast/api";
 import { useCachedPromise } from "@raycast/utils";
-import { addTask, errorText, snapshot } from "./hobba";
+import { addTask, errorText, refreshMenuBar, snapshot } from "./hobba";
 
 const INBOX = "inbox";
 
@@ -25,7 +25,8 @@ export function AddTaskForm(props: { projectId?: string; onAdded?: () => void })
         values.project === INBOX ? undefined : values.project,
         values.notes.trim() || undefined,
       );
-      if (projectId) {
+      refreshMenuBar();
+      if (onAdded) {
         await showToast({ style: Toast.Style.Success, title: "Added", message: task.aufgabe.titel });
         onAdded?.();
         pop();

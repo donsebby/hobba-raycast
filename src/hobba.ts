@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import net from "node:net";
-import { getPreferenceValues, open } from "@raycast/api";
+import { getPreferenceValues, launchCommand, LaunchType, open } from "@raycast/api";
 
 /**
  * Talks to Hobba on this Mac over its direct line: one line of JSON to
@@ -114,6 +114,15 @@ export async function ask<T>(command: Record<string, unknown>, options: { wake?:
 }
 
 export const snapshot = () => ask<Snapshot>({ befehl: "snapshot" });
+
+/** Redraws "Today in Menu Bar" after a change; quietly does nothing if it isn't turned on. */
+export async function refreshMenuBar() {
+  try {
+    await launchCommand({ name: "menu-bar", type: LaunchType.Background });
+  } catch {
+    // Menu bar command not enabled (or this is the menu bar command itself).
+  }
+}
 
 /** For background refreshes: never starts Hobba. */
 export const quietSnapshot = () => ask<Snapshot>({ befehl: "snapshot" }, { wake: false });

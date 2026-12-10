@@ -9,12 +9,14 @@ import {
   openInHobba,
   planTask,
   pretty,
+  refreshMenuBar,
   scheduleTask,
   setSubtask,
   somedayTask,
   tagLabel,
   Task,
 } from "./hobba";
+import { AddTaskForm } from "./add-task";
 import { EditTaskForm } from "./edit-task";
 
 function accessories(task: Task): List.Item.Accessory[] {
@@ -87,9 +89,11 @@ export function TaskItem(props: {
   knownTags?: string[];
   showDetail?: boolean;
   onToggleDetail?: () => void;
+  /** Offers "Add Task" (⌘N): into this project, or with "" into the Inbox. */
+  addTo?: string;
   onChange: () => void;
 }) {
-  const { task, projectName, knownTags, showDetail, onToggleDetail, onChange } = props;
+  const { task, projectName, knownTags, showDetail, onToggleDetail, addTo, onChange } = props;
   const subtasks = task.unteraufgaben ?? [];
 
   async function run(title: string, work: () => Promise<unknown>) {
@@ -99,6 +103,7 @@ export function TaskItem(props: {
       toast.style = Toast.Style.Success;
       toast.title = `${title}: ${task.titel}`;
       onChange();
+      refreshMenuBar();
     } catch (error) {
       toast.style = Toast.Style.Failure;
       toast.title = "Hobba";
@@ -165,7 +170,7 @@ export function TaskItem(props: {
             <Action
               title="Move to Someday"
               icon={Icon.Tray}
-              shortcut={Keyboard.Shortcut.Common.Duplicate}
+              shortcut={{ modifiers: ["cmd", "shift"], key: "y" }}
               onAction={() => run("Moved to Someday", () => somedayTask(task.id))}
             />
             <Action.PickDate
@@ -198,6 +203,14 @@ export function TaskItem(props: {
             ) : null}
           </ActionPanel.Section>
           <ActionPanel.Section>
+            {addTo !== undefined ? (
+              <Action.Push
+                title={addTo ? `Add Task to ${projectName ?? "Project"}` : "Add Task"}
+                icon={Icon.Plus}
+                shortcut={Keyboard.Shortcut.Common.New}
+                target={<AddTaskForm projectId={addTo || undefined} onAdded={onChange} />}
+              />
+            ) : null}
             <Action.Push
               title="Edit Task"
               icon={Icon.Pencil}
@@ -208,7 +221,7 @@ export function TaskItem(props: {
               <ActionPanel.Submenu
                 title="Check off Subtask"
                 icon={Icon.BulletPoints}
-                shortcut={Keyboard.Shortcut.Common.Duplicate}
+                shortcut={{ modifiers: ["cmd", "shift"], key: "u" }}
               >
                 {subtasks.map((s) => (
                   <Action
