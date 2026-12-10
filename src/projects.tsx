@@ -1,24 +1,62 @@
-import { Action, ActionPanel, Icon, List } from "@raycast/api";
-import { useCachedPromise } from "@raycast/utils";
+import { Action, ActionPanel, Icon, Keyboard, List } from "@raycast/api";
+import { useCachedPromise, useCachedState } from "@raycast/utils";
 import { openInHobba, Project, snapshot } from "./hobba";
 import { TaskItem } from "./task-item";
+import { AddTaskForm } from "./add-task";
 
 function ProjectTasks(props: { project: Project }) {
+  const [showDetail, setShowDetail] = useCachedState("show-detail", false);
   const { data, isLoading, revalidate } = useCachedPromise(snapshot, [], { keepPreviousData: true });
   const project = data?.projekte.find((p) => p.id === props.project.id) ?? props.project;
   const open = (project.aufgaben ?? []).filter((t) => !t.erledigt);
+  // Sections in the project's own order; tasks outside any section first.
+  const sections: [string, typeof open][] = [
+    ["", open.filter((t) => !t.abschnitt_id || !project.abschnitte?.some((a) => a.id === t.abschnitt_id))],
+    ...(project.abschnitte ?? []).map((a): [string, typeof open] => [
+      a.name,
+      open.filter((t) => t.abschnitt_id === a.id),
+    ]),
+  ];
+  const addAction = (
+    <Action.Push
+      title="Add Task to Project"
+      icon={Icon.Plus}
+      shortcut={Keyboard.Shortcut.Common.New}
+      target={<AddTaskForm projectId={project.id} onAdded={revalidate} />}
+    />
+  );
+
   return (
-    <List isLoading={isLoading} navigationTitle={project.name} searchBarPlaceholder={`Filter ${project.name}`}>
-      {open.length === 0 ? <List.EmptyView title="No open tasks" /> : null}
-      {open.map((task) => (
-        <TaskItem key={task.id} task={task} onChange={revalidate} />
-      ))}
+    <List
+      isLoading={isLoading}
+      isShowingDetail={showDetail && open.length > 0}
+      navigationTitle={project.name}
+      searchBarPlaceholder={`Filter ${project.name}`}
+    >
+      <List.EmptyView title="No open tasks" actions={<ActionPanel>{addAction}</ActionPanel>} />
+      {sections
+        .filter(([, tasks]) => tasks.length)
+        .map(([name, tasks]) => (
+          <List.Section key={name || "-"} title={name || undefined}>
+            {tasks.map((task) => (
+              <TaskItem
+                key={task.id}
+                task={task}
+                projectName={project.name}
+                knownTags={data?.tags}
+                showDetail={showDetail}
+                onToggleDetail={() => setShowDetail(!showDetail)}
+                onChange={revalidate}
+              />
+            ))}
+          </List.Section>
+        ))}
     </List>
   );
 }
 
 export default function Command() {
-  const { data, isLoading } = useCachedPromise(snapshot, [], { keepPreviousData: true });
+  const { data, isLoading, revalidate } = useCachedPromise(snapshot, [], { keepPreviousData: true });
   const projects = (data?.projekte ?? []).filter((p) => !p.erledigt);
   const favorites = projects.filter((p) => p.favorit);
   const areas = new Map<string, Project[]>();
@@ -36,7 +74,18 @@ export default function Command() {
       actions={
         <ActionPanel>
           <Action.Push title="Show Tasks" icon={Icon.List} target={<ProjectTasks project={project} />} />
-          <Action title="Open in Hobba" icon={Icon.AppWindow} onAction={() => openInHobba(`project/${project.id}`)} />
+          <Action.Push
+            title="Add Task to Project"
+            icon={Icon.Plus}
+            shortcut={Keyboard.Shortcut.Common.New}
+            target={<AddTaskForm projectId={project.id} onAdded={revalidate} />}
+          />
+          <Action
+            title="Open in Hobba"
+            icon={Icon.AppWindow}
+            shortcut={Keyboard.Shortcut.Common.Open}
+            onAction={() => openInHobba(`project/${project.id}`)}
+          />
         </ActionPanel>
       }
     />

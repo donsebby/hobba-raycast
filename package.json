@@ -28,7 +28,7 @@
       "name": "today",
       "title": "Today",
       "subtitle": "Hobba",
-      "description": "Your Today list: check off, postpone, open in Hobba.",
+      "description": "Today, Inbox, Upcoming and Someday: check off, plan, edit, open in Hobba.",
       "mode": "view"
     },
     {
@@ -37,6 +37,21 @@
       "subtitle": "Hobba",
       "description": "Search tasks and projects as you type.",
       "mode": "view"
+    },
+    {
+      "name": "capture",
+      "title": "Add Selection or Page as Task",
+      "subtitle": "Hobba",
+      "description": "Turns selected text into a task. In a browser, the page comes along as a link; with nothing selected, the page itself becomes the task.",
+      "mode": "no-view"
+    },
+    {
+      "name": "menu-bar",
+      "title": "Today in Menu Bar",
+      "subtitle": "Hobba",
+      "description": "What's left for today in your menu bar. Click to check off. Never starts Hobba by itself.",
+      "mode": "menu-bar",
+      "interval": "5m"
     },
     {
       "name": "projects",

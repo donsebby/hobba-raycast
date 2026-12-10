@@ -1,11 +1,12 @@
 import { Action, ActionPanel, Icon, LaunchProps, List } from "@raycast/api";
-import { useCachedPromise } from "@raycast/utils";
+import { useCachedPromise, useCachedState } from "@raycast/utils";
 import { useState } from "react";
 import { openInHobba, search } from "./hobba";
 import { TaskItem } from "./task-item";
 
 export default function Command(props: LaunchProps) {
   const [text, setText] = useState(props.fallbackText ?? "");
+  const [showDetail, setShowDetail] = useCachedState("show-detail", false);
   const { data, isLoading, revalidate } = useCachedPromise(
     (query: string) => (query.trim() ? search(query.trim()) : Promise.resolve({ aufgaben: [], projekte: [] })),
     [text],
@@ -15,6 +16,7 @@ export default function Command(props: LaunchProps) {
   return (
     <List
       isLoading={isLoading}
+      isShowingDetail={showDetail && (data?.aufgaben.length ?? 0) > 0}
       searchText={text}
       onSearchTextChange={setText}
       throttle
@@ -41,7 +43,13 @@ export default function Command(props: LaunchProps) {
       </List.Section>
       <List.Section title="Tasks">
         {(data?.aufgaben ?? []).map((task) => (
-          <TaskItem key={task.id} task={task} onChange={revalidate} />
+          <TaskItem
+            key={task.id}
+            task={task}
+            showDetail={showDetail}
+            onToggleDetail={() => setShowDetail(!showDetail)}
+            onChange={revalidate}
+          />
         ))}
       </List.Section>
     </List>

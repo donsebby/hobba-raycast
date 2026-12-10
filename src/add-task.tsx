@@ -1,10 +1,16 @@
-import { Action, ActionPanel, Form, Icon, popToRoot, showHUD, showToast, Toast } from "@raycast/api";
+import { Action, ActionPanel, Form, Icon, popToRoot, showHUD, showToast, Toast, useNavigation } from "@raycast/api";
 import { useCachedPromise } from "@raycast/utils";
 import { addTask, errorText, snapshot } from "./hobba";
 
 const INBOX = "inbox";
 
-export default function Command() {
+/**
+ * The form. As its own command it remembers the last project; pushed from
+ * a project (`projectId`), it starts there and returns to the list.
+ */
+export function AddTaskForm(props: { projectId?: string; onAdded?: () => void }) {
+  const { projectId, onAdded } = props;
+  const { pop } = useNavigation();
   const { data, isLoading } = useCachedPromise(snapshot, [], { keepPreviousData: true });
   const projects = (data?.projekte ?? []).filter((p) => !p.nur_lesen && !p.erledigt);
 
@@ -19,8 +25,14 @@ export default function Command() {
         values.project === INBOX ? undefined : values.project,
         values.notes.trim() || undefined,
       );
-      await showHUD(`Added to Hobba: ${task.aufgabe.titel}`);
-      await popToRoot();
+      if (projectId) {
+        await showToast({ style: Toast.Style.Success, title: "Added", message: task.aufgabe.titel });
+        onAdded?.();
+        pop();
+      } else {
+        await showHUD(`Added to Hobba: ${task.aufgabe.titel}`);
+        await popToRoot();
+      }
     } catch (error) {
       await showToast({ style: Toast.Style.Failure, title: "Hobba", message: errorText(error) });
     }
@@ -29,6 +41,7 @@ export default function Command() {
   return (
     <Form
       isLoading={isLoading}
+      navigationTitle="Add Task"
       actions={
         <ActionPanel>
           <Action.SubmitForm title="Add Task" icon={Icon.Plus} onSubmit={submit} />
@@ -36,7 +49,7 @@ export default function Command() {
       }
     >
       <Form.TextField id="text" title="Task" placeholder="Call Anna tomorrow 9am" autoFocus />
-      <Form.Dropdown id="project" title="Project" defaultValue={INBOX} storeValue>
+      <Form.Dropdown id="project" title="Project" defaultValue={projectId ?? INBOX} storeValue={!projectId}>
         <Form.Dropdown.Item value={INBOX} title="Inbox" icon={Icon.Tray} />
         {projects.map((p) => (
           <Form.Dropdown.Item key={p.id} value={p.id} title={p.name} icon={p.favorit ? Icon.Star : Icon.List} />
@@ -46,4 +59,8 @@ export default function Command() {
       <Form.Description text="Dates, times and repeats in the title are understood, like “every Monday” or “by Friday”." />
     </Form>
   );
+}
+
+export default function Command() {
+  return <AddTaskForm />;
 }
